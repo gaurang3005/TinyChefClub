@@ -1746,8 +1746,71 @@ html[data-theme="newyear"] .seasonal-effects {
 @media (prefers-reduced-motion: reduce) {
   .seasonal-effects,
   .fireworks-canvas,
-  .christmas-lights {
+  .christmas-lights,
+  .santa-flight {
     display: none !important;
+  }
+}
+
+/* ===== SANTA SLEIGH & MERRY CHRISTMAS FLAG (Christmas Theme) ===== */
+.santa-flight {
+  display: none;
+  position: fixed;
+  top: calc(var(--header-height) + 10px);
+  left: 0;
+  right: 0;
+  height: 96px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 999;
+}
+
+html[data-theme="christmas"] .santa-flight {
+  display: block;
+}
+
+.santa-sleigh-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 380px;
+  will-change: transform;
+  animation: santaFlyAcross 16s linear infinite;
+}
+
+.santa-sleigh-bob {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(45, 30, 27, 0.18));
+  animation: santaBob 2.4s ease-in-out infinite;
+}
+
+@keyframes santaFlyAcross {
+  0% {
+    transform: translate3d(-410px, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(100vw + 40px), 0, 0);
+  }
+}
+
+@keyframes santaBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .santa-flight {
+    top: calc(var(--header-height) + 6px);
+    height: 70px;
+  }
+  .santa-sleigh-track {
+    width: 265px;
+    animation-duration: 12s;
   }
 }
 
