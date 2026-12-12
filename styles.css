@@ -38,6 +38,9 @@
   --gradient-green: linear-gradient(135deg, #7A9A2E 0%, #5C7A1A 100%);
   --gradient-warm: linear-gradient(135deg, #FFF3E8 0%, #FFF0F5 100%);
   --gradient-card: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,243,232,0.3) 100%);
+  --footer-bg: #3D2B1F;
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --header-border: rgba(0, 0, 0, 0.06);
 
   /* Typography */
   --font-heading: 'Outfit', sans-serif;
@@ -206,10 +209,10 @@ button {
   left: 0;
   right: 0;
   height: var(--header-height);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--header-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid var(--header-border);
   z-index: 1000;
   transition: box-shadow var(--transition-base);
 }
@@ -808,74 +811,253 @@ button {
 }
 
 .gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-lg);
+  columns: 3;
+  column-gap: var(--space-lg);
 }
 
-.gallery-placeholder {
-  aspect-ratio: 4/3;
+.gallery-item {
+  display: block;
+  width: 100%;
+  margin-bottom: var(--space-lg);
+  break-inside: avoid;
   border-radius: var(--radius-xl);
-  border: 2px dashed var(--gray-200);
-  display: flex;
+  overflow: hidden;
+  position: relative;
+  background: var(--gray-100);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  padding: 0;
+  transition: transform var(--transition-slow), box-shadow var(--transition-slow);
+}
+
+.gallery-item.is-hidden {
+  display: none;
+}
+
+.gallery-grid.is-expanded .gallery-item.is-hidden {
+  display: block;
+}
+
+.gallery-item img,
+.gallery-item canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform var(--transition-slow);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.gallery-grid,
+.gallery-item,
+.lightbox,
+.lightbox-content {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.gallery-shield {
+  position: relative;
+}
+
+.gallery-privacy-veil {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 18, 25, 0.96);
+  backdrop-filter: blur(24px);
+  z-index: 3000;
+  display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-sm);
-  background: var(--gray-50);
-  transition: all var(--transition-base);
-  position: relative;
-  overflow: hidden;
+  gap: var(--space-md);
+  color: var(--white);
+  text-align: center;
+  padding: var(--space-xl);
 }
 
-.gallery-placeholder::before {
-  content: '';
+.gallery-privacy-veil.active {
+  display: flex;
+}
+
+.gallery-privacy-veil .veil-icon {
+  font-size: 3rem;
+}
+
+.gallery-privacy-veil p {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  max-width: 420px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.gallery-grid.is-blurred .gallery-item canvas,
+.lightbox.is-blurred .lightbox-content canvas {
+  filter: blur(28px);
+  opacity: 0.15;
+}
+
+.gallery-grid.is-blurred::after {
+  content: '🔒 Protected Gallery — Tiny Chef Club';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, var(--orange-light) 0%, var(--green-light) 50%, var(--golden-light) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--brown);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  border-radius: var(--radius-xl);
+  z-index: 5;
+}
+
+.gallery-item:hover,
+.gallery-item:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  outline: none;
+}
+
+.gallery-item:focus-visible {
+  box-shadow: 0 0 0 3px var(--orange), var(--shadow-lg);
+}
+
+.gallery-item:hover img,
+.gallery-item:focus-visible img,
+.gallery-item:hover canvas,
+.gallery-item:focus-visible canvas {
+  transform: scale(1.04);
+}
+
+.gallery-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-2xl);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: var(--white);
+  color: var(--orange);
+  border: 2px solid var(--orange);
+  padding: var(--space-sm) var(--space-xl);
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.98rem;
+  transition: all var(--transition-base);
+}
+
+.btn-secondary:hover {
+  background: var(--orange);
+  color: var(--white);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow-orange);
+}
+
+/* Lightbox Modal */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 18, 25, 0.92);
+  backdrop-filter: blur(8px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--transition-base);
 }
 
-.gallery-placeholder:hover::before {
+.lightbox.active {
   opacity: 1;
+  pointer-events: all;
 }
 
-.gallery-placeholder:hover {
-  border-color: var(--orange);
-  border-style: solid;
-}
-
-.gallery-icon {
-  font-size: 2.5rem;
+.lightbox-content {
   position: relative;
-  z-index: 1;
+  max-width: min(92vw, 1080px);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
 }
 
-.gallery-placeholder span {
+.lightbox-content img,
+.lightbox-content canvas {
+  max-width: 100%;
+  max-height: 78vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.lightbox-caption {
+  color: rgba(255, 255, 255, 0.85);
   font-family: var(--font-heading);
-  font-weight: 600;
-  color: var(--gray-400);
-  font-size: 0.85rem;
-  position: relative;
-  z-index: 1;
-}
-
-.gallery-message {
+  font-size: 0.95rem;
   text-align: center;
-  margin-top: var(--space-2xl);
-  padding: var(--space-xl);
-  background: var(--gradient-warm);
-  border-radius: var(--radius-xl);
-  border: 1px solid rgba(232, 117, 26, 0.1);
 }
 
-.gallery-message p {
-  color: var(--gray-600);
-  font-size: 1rem;
-  max-width: 640px;
-  margin: 0 auto;
-  line-height: 1.8;
+.lightbox-close,
+.lightbox-nav {
+  position: fixed;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--white);
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+  z-index: 2001;
+}
+
+.lightbox-close:hover,
+.lightbox-nav:hover {
+  background: var(--orange);
+  transform: scale(1.06);
+}
+
+.lightbox-close {
+  top: var(--space-lg);
+  right: var(--space-lg);
+}
+
+.lightbox-prev {
+  left: var(--space-lg);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightbox-prev:hover {
+  transform: translateY(-50%) scale(1.06);
+}
+
+.lightbox-next {
+  right: var(--space-lg);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightbox-next:hover {
+  transform: translateY(-50%) scale(1.06);
 }
 
 /* ===== FAQ ===== */
@@ -1118,7 +1300,7 @@ button {
 
 /* ===== FOOTER ===== */
 .footer {
-  background: var(--brown);
+  background: var(--footer-bg);
   color: rgba(255, 255, 255, 0.7);
   padding: var(--space-3xl) 0 var(--space-xl);
 }
@@ -1336,7 +1518,7 @@ button {
   }
 
   .gallery-grid {
-    grid-template-columns: repeat(2, 1fr);
+    columns: 2;
   }
 
   .about-benefits {
@@ -1364,10 +1546,359 @@ button {
   }
 
   .gallery-grid {
-    grid-template-columns: 1fr;
+    columns: 1;
   }
 
   .audience-card {
     padding: var(--space-xl);
+  }
+
+  .lightbox {
+    padding: var(--space-md);
+  }
+
+  .lightbox-close,
+  .lightbox-nav {
+    width: 40px;
+    height: 40px;
+    font-size: 1.25rem;
+  }
+
+  .lightbox-prev {
+    left: var(--space-sm);
+    top: auto;
+    bottom: var(--space-lg);
+    transform: none;
+  }
+
+  .lightbox-next {
+    right: var(--space-sm);
+    top: auto;
+    bottom: var(--space-lg);
+    transform: none;
+  }
+
+  .lightbox-prev:hover,
+  .lightbox-next:hover {
+    transform: scale(1.06);
+  }
+}
+
+/* ===== SEASONAL THEMES (Auto-scheduled via data-theme on <html>) ===== */
+/* Christmas Theme: Dec 1 - Dec 26 */
+html[data-theme="christmas"] {
+  --orange: #C41E3A;
+  --orange-light: #FFF0F2;
+  --orange-hover: #A3162E;
+  --green: #1B6B3A;
+  --green-light: #ECF7F0;
+  --green-dark: #134E2A;
+  --brown: #2D1E1B;
+  --brown-light: #4A322D;
+  --pink: #B91C1C;
+  --pink-light: #FEF2F2;
+  --golden: #C89626;
+  --golden-light: #FFF9E6;
+  --off-white: #FAF8F4;
+  --gradient-hero: linear-gradient(135deg, #FFF3F4 0%, #EEF7F1 52%, #FFF9E8 100%);
+  --gradient-orange: linear-gradient(135deg, #C41E3A 0%, #D4A632 100%);
+  --gradient-green: linear-gradient(135deg, #1B6B3A 0%, #134E2A 100%);
+  --gradient-warm: linear-gradient(135deg, #FFF2F3 0%, #ECF7F0 100%);
+  --footer-bg: #173523;
+  --header-bg: rgba(255, 252, 250, 0.94);
+  --header-border: rgba(196, 30, 58, 0.12);
+  --shadow-glow-orange: 0 8px 32px rgba(196, 30, 58, 0.22);
+  --shadow-glow-green: 0 8px 32px rgba(27, 107, 58, 0.2);
+}
+
+html[data-theme="christmas"] .header::before,
+html[data-theme="newyear"] .header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 1002;
+}
+
+html[data-theme="christmas"] .header::before {
+  background: repeating-linear-gradient(
+    90deg,
+    #C41E3A 0 28px,
+    #D4A632 28px 56px,
+    #1B6B3A 56px 84px
+  );
+}
+
+html[data-theme="christmas"] .hero::before {
+  background: radial-gradient(circle, rgba(196, 30, 58, 0.1) 0%, transparent 70%);
+}
+
+html[data-theme="christmas"] .hero::after {
+  background: radial-gradient(circle, rgba(27, 107, 58, 0.1) 0%, transparent 70%);
+}
+
+html[data-theme="christmas"] .hero-badge {
+  border-color: rgba(196, 30, 58, 0.2);
+}
+
+html[data-theme="christmas"] .contact-email {
+  border-color: rgba(196, 30, 58, 0.15);
+}
+
+html[data-theme="christmas"] .form-group input:focus,
+html[data-theme="christmas"] .form-group textarea:focus {
+  box-shadow: 0 0 0 4px rgba(196, 30, 58, 0.12);
+}
+
+/* New Year Theme: Dec 27 - Jan 5 */
+html[data-theme="newyear"] {
+  --orange: #4338CA;
+  --orange-light: #EEF2FF;
+  --orange-hover: #3730A3;
+  --green: #0F766E;
+  --green-light: #F0FDFA;
+  --green-dark: #115E59;
+  --brown: #1E1B4B;
+  --brown-light: #312E81;
+  --pink: #BE185D;
+  --pink-light: #FDF2F8;
+  --golden: #C2850C;
+  --golden-light: #FEF3C7;
+  --off-white: #F8FAFC;
+  --gradient-hero: linear-gradient(135deg, #EEF2FF 0%, #FFFBEB 52%, #FDF2F8 100%);
+  --gradient-orange: linear-gradient(135deg, #4338CA 0%, #D97706 100%);
+  --gradient-green: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+  --gradient-warm: linear-gradient(135deg, #EEF2FF 0%, #FEF3C7 100%);
+  --footer-bg: #1E1B4B;
+  --header-bg: rgba(252, 252, 255, 0.94);
+  --header-border: rgba(67, 56, 202, 0.12);
+  --shadow-glow-orange: 0 8px 32px rgba(67, 56, 202, 0.22);
+  --shadow-glow-green: 0 8px 32px rgba(15, 118, 110, 0.2);
+}
+
+html[data-theme="newyear"] .header::before {
+  background: linear-gradient(90deg, #4338CA 0%, #D97706 35%, #BE185D 70%, #0F766E 100%);
+}
+
+html[data-theme="newyear"] .hero::before {
+  background: radial-gradient(circle, rgba(67, 56, 202, 0.1) 0%, transparent 70%);
+}
+
+html[data-theme="newyear"] .hero::after {
+  background: radial-gradient(circle, rgba(217, 119, 6, 0.12) 0%, transparent 70%);
+}
+
+html[data-theme="newyear"] .hero-badge {
+  border-color: rgba(67, 56, 202, 0.2);
+}
+
+html[data-theme="newyear"] .contact-email {
+  border-color: rgba(67, 56, 202, 0.15);
+}
+
+html[data-theme="newyear"] .form-group input:focus,
+html[data-theme="newyear"] .form-group textarea:focus {
+  box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.12);
+}
+
+/* Seasonal Falling Snowflakes (Christmas) & Sparkle Confetti (New Year) */
+.seasonal-effects {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 998;
+  overflow: hidden;
+  display: none;
+}
+
+html[data-theme="christmas"] .seasonal-effects,
+html[data-theme="newyear"] .seasonal-effects {
+  display: block;
+}
+
+.seasonal-particle {
+  position: absolute;
+  top: -10vh;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: seasonalFall var(--fall-duration, 10s) linear var(--fall-delay, 0s) infinite;
+}
+
+@keyframes seasonalFall {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--particle-opacity, 0.75);
+  }
+  90% {
+    opacity: var(--particle-opacity, 0.75);
+  }
+  100% {
+    transform: translate3d(var(--sway-x, 30px), 110vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-effects,
+  .fireworks-canvas,
+  .christmas-lights {
+    display: none !important;
+  }
+}
+
+/* ===== CHRISTMAS PAGE BORDER & ACCESSORIES ===== */
+.christmas-border-frame {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 997;
+}
+
+html[data-theme="christmas"] .christmas-border-frame {
+  display: block;
+}
+
+/* Candy-cane & evergreen festive viewport frame */
+.christmas-edge {
+  position: fixed;
+  pointer-events: none;
+}
+
+.christmas-edge-left,
+.christmas-edge-right {
+  top: var(--header-height);
+  bottom: 0;
+  width: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #C41E3A 0 12px,
+    #FFFFFF 12px 20px,
+    #1B6B3A 20px 32px,
+    #D4A632 32px 38px
+  );
+  opacity: 0.85;
+}
+
+.christmas-edge-left { left: 0; box-shadow: 2px 0 10px rgba(196, 30, 58, 0.18); }
+.christmas-edge-right { right: 0; box-shadow: -2px 0 10px rgba(27, 107, 58, 0.18); }
+
+.christmas-edge-bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: repeating-linear-gradient(
+    90deg,
+    #C41E3A 0 24px,
+    #D4A632 24px 42px,
+    #1B6B3A 42px 66px
+  );
+  opacity: 0.9;
+}
+
+/* Top garland & corner accessories */
+.christmas-garland-top {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  right: 0;
+  height: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='36' viewBox='0 0 160 36'%3E%3Cpath d='M0,0 Q40,22 80,4 Q120,22 160,0 L160,0 L0,0 Z' fill='%231B6B3A' opacity='0.88'/%3E%3Cpath d='M0,2 Q40,24 80,6 Q120,24 160,2' fill='none' stroke='%23134E2A' stroke-width='2.5'/%3E%3Ccircle cx='22' cy='14' r='4.5' fill='%23C41E3A'/%3E%3Ccircle cx='58' cy='17' r='4' fill='%23D4A632'/%3E%3Ccircle cx='98' cy='15' r='4.5' fill='%23C41E3A'/%3E%3Ccircle cx='138' cy='16' r='4' fill='%237DD3FC'/%3E%3Ccircle cx='80' cy='6' r='3' fill='%23C41E3A'/%3E%3Ccircle cx='85' cy='8' r='2.5' fill='%23C41E3A'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 160px 36px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12));
+}
+
+.christmas-corner {
+  position: fixed;
+  width: 112px;
+  height: 112px;
+  opacity: 0.95;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
+}
+
+.christmas-corner-tl { top: calc(var(--header-height) - 2px); left: 4px; }
+.christmas-corner-tr { top: calc(var(--header-height) - 2px); right: 4px; transform: scaleX(-1); }
+.christmas-corner-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+.christmas-corner-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+@media (max-width: 768px) {
+  .christmas-edge-left,
+  .christmas-edge-right {
+    width: 5px;
+  }
+  .christmas-corner {
+    width: 72px;
+    height: 72px;
+  }
+  .christmas-garland-top {
+    height: 26px;
+    background-size: 120px 26px;
+  }
+}
+
+/* ===== NEW YEAR FIREWORKS CANVAS & FRAME ===== */
+.fireworks-canvas {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 998;
+}
+
+html[data-theme="newyear"] .fireworks-canvas {
+  display: block;
+}
+
+.newyear-border-frame {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 997;
+}
+
+html[data-theme="newyear"] .newyear-border-frame {
+  display: block;
+}
+
+.newyear-edge-left,
+.newyear-edge-right {
+  position: fixed;
+  top: var(--header-height);
+  bottom: 0;
+  width: 6px;
+  background: linear-gradient(180deg, #4338CA 0%, #D97706 35%, #BE185D 70%, #0F766E 100%);
+  opacity: 0.78;
+}
+
+.newyear-edge-left { left: 0; }
+.newyear-edge-right { right: 0; }
+
+.newyear-edge-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: linear-gradient(90deg, #4338CA 0%, #D97706 35%, #BE185D 70%, #0F766E 100%);
+  opacity: 0.85;
+}
+
+/* Print protection: hide photos on print / PDF export */
+@media print {
+  #gallery,
+  .gallery,
+  #lightbox,
+  .lightbox {
+    display: none !important;
   }
 }

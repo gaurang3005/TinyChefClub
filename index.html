@@ -30,8 +30,107 @@
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="styles.css">
+
+  <!-- Seasonal Theme Resolver (runs before paint to avoid flash) -->
+  <script>
+    (function () {
+      // Manual override: set to 'christmas', 'newyear', or 'normal' to force a theme; null = automatic schedule
+      var THEME_OVERRIDE = null;
+
+      function resolveAutoTheme(now) {
+        var month = now.getMonth(); // 0 = Jan, 11 = Dec
+        var day = now.getDate();
+        if (month === 11 && day <= 26) return 'christmas';
+        if ((month === 11 && day >= 27) || (month === 0 && day <= 5)) return 'newyear';
+        return 'normal';
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var queryTheme = params.get('theme');
+      var validThemes = { christmas: true, newyear: true, normal: true };
+      var theme = (queryTheme && validThemes[queryTheme])
+        ? queryTheme
+        : (THEME_OVERRIDE && validThemes[THEME_OVERRIDE] ? THEME_OVERRIDE : resolveAutoTheme(new Date()));
+
+      window.__TINY_CHEF_THEME__ = theme;
+      if (theme === 'christmas' || theme === 'newyear') {
+        document.documentElement.setAttribute('data-theme', theme);
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    })();
+  </script>
 </head>
 <body>
+  <div class="seasonal-effects" id="seasonal-effects" aria-hidden="true"></div>
+  <canvas class="fireworks-canvas" id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <!-- Christmas Page Border Accessories (visible only in Christmas theme) -->
+  <div class="christmas-border-frame" id="christmas-border-frame" aria-hidden="true">
+    <div class="christmas-edge christmas-edge-left"></div>
+    <div class="christmas-edge christmas-edge-right"></div>
+    <div class="christmas-edge christmas-edge-bottom"></div>
+    <div class="christmas-garland-top"></div>
+
+    <!-- Corner holly, pine & golden bell SVG accessories -->
+    <svg class="christmas-corner christmas-corner-tl" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 10 C32 6, 48 20, 42 42 C24 38, 10 26, 8 10 Z" fill="#1B6B3A"/>
+      <path d="M10 14 C10 38, 22 58, 44 52 C40 34, 28 18, 10 14 Z" fill="#134E2A"/>
+      <path d="M14 8 C38 8, 62 18, 56 36 C38 36, 20 24, 14 8 Z" fill="#2E7D32"/>
+      <circle cx="24" cy="22" r="5.5" fill="#C41E3A"/>
+      <circle cx="34" cy="27" r="5" fill="#DC2626"/>
+      <circle cx="26" cy="33" r="5" fill="#B91C1C"/>
+      <circle cx="23" cy="20.5" r="1.5" fill="#FCA5A5"/>
+      <!-- Hanging golden bell & red ornament -->
+      <line x1="48" y1="30" x2="48" y2="54" stroke="#D4A632" stroke-width="2"/>
+      <path d="M39 66 C39 56, 57 56, 57 66 L60 72 L36 72 Z" fill="#D4A632"/>
+      <circle cx="48" cy="74" r="3" fill="#B45309"/>
+      <line x1="22" y1="44" x2="22" y2="70" stroke="#D4A632" stroke-width="2"/>
+      <circle cx="22" cy="78" r="9" fill="#C41E3A"/>
+      <circle cx="19" cy="75" r="2.5" fill="#FCA5A5" opacity="0.75"/>
+    </svg>
+    <svg class="christmas-corner christmas-corner-tr" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 10 C32 6, 48 20, 42 42 C24 38, 10 26, 8 10 Z" fill="#1B6B3A"/>
+      <path d="M10 14 C10 38, 22 58, 44 52 C40 34, 28 18, 10 14 Z" fill="#134E2A"/>
+      <path d="M14 8 C38 8, 62 18, 56 36 C38 36, 20 24, 14 8 Z" fill="#2E7D32"/>
+      <circle cx="24" cy="22" r="5.5" fill="#C41E3A"/>
+      <circle cx="34" cy="27" r="5" fill="#DC2626"/>
+      <circle cx="26" cy="33" r="5" fill="#B91C1C"/>
+      <line x1="48" y1="30" x2="48" y2="54" stroke="#D4A632" stroke-width="2"/>
+      <path d="M39 66 C39 56, 57 56, 57 66 L60 72 L36 72 Z" fill="#D4A632"/>
+      <circle cx="48" cy="74" r="3" fill="#B45309"/>
+      <line x1="22" y1="44" x2="22" y2="70" stroke="#D4A632" stroke-width="2"/>
+      <circle cx="22" cy="78" r="9" fill="#C41E3A"/>
+      <circle cx="19" cy="75" r="2.5" fill="#FCA5A5" opacity="0.75"/>
+    </svg>
+    <svg class="christmas-corner christmas-corner-bl" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 10 C32 6, 48 20, 42 42 C24 38, 10 26, 8 10 Z" fill="#1B6B3A"/>
+      <path d="M10 14 C10 38, 22 58, 44 52 C40 34, 28 18, 10 14 Z" fill="#134E2A"/>
+      <circle cx="24" cy="22" r="5.5" fill="#C41E3A"/>
+      <circle cx="34" cy="27" r="5" fill="#DC2626"/>
+      <circle cx="26" cy="33" r="5" fill="#D4A632"/>
+    </svg>
+    <svg class="christmas-corner christmas-corner-br" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 10 C32 6, 48 20, 42 42 C24 38, 10 26, 8 10 Z" fill="#1B6B3A"/>
+      <path d="M10 14 C10 38, 22 58, 44 52 C40 34, 28 18, 10 14 Z" fill="#134E2A"/>
+      <circle cx="24" cy="22" r="5.5" fill="#C41E3A"/>
+      <circle cx="34" cy="27" r="5" fill="#DC2626"/>
+      <circle cx="26" cy="33" r="5" fill="#D4A632"/>
+    </svg>
+  </div>
+
+  <!-- New Year Page Border Frame (visible only in New Year theme) -->
+  <div class="newyear-border-frame" id="newyear-border-frame" aria-hidden="true">
+    <div class="newyear-edge-left"></div>
+    <div class="newyear-edge-right"></div>
+    <div class="newyear-edge-bottom"></div>
+  </div>
+
+  <!-- Screenshot / Capture Privacy Veil -->
+  <div class="gallery-privacy-veil" id="gallery-privacy-veil" aria-hidden="true">
+    <span class="veil-icon">🔒</span>
+    <p>Gallery photos are protected by Tiny Chef Club. Return focus to this window to continue viewing.</p>
+  </div>
 
   <!-- ===== HEADER ===== -->
   <header class="header" id="header">
@@ -63,9 +162,9 @@
   <section class="hero" id="hero">
     <div class="container">
       <div class="hero-content">
-        <div class="hero-badge">
-          <span class="emoji">👨‍🍳</span>
-          Cooking • Creativity • Confidence
+        <div class="hero-badge" id="hero-badge">
+          <span class="emoji" id="hero-badge-emoji">👨‍🍳</span>
+          <span id="hero-badge-text">Cooking • Creativity • Confidence</span>
         </div>
         <h1>
           Inspiring Young Chefs Through <span class="highlight">Fun &amp; Safe</span> Fireless Cooking Experiences
@@ -314,44 +413,113 @@
         <div class="section-badge golden reveal">Gallery</div>
         <h2 class="section-title reveal reveal-delay-1">Workshop Gallery</h2>
         <p class="section-subtitle reveal reveal-delay-2">
-          A glimpse into the wonderful moments we create with children.
+          Real smiles, little chef hats, and hands-on fireless cooking moments from our workshops.
         </p>
       </div>
 
-      <div class="gallery-grid">
-        <div class="gallery-placeholder reveal reveal-delay-2">
-          <span class="gallery-icon">📸</span>
-          <span>Coming Soon</span>
-        </div>
-        <div class="gallery-placeholder reveal reveal-delay-3">
-          <span class="gallery-icon">🎨</span>
-          <span>Coming Soon</span>
-        </div>
-        <div class="gallery-placeholder reveal reveal-delay-4">
-          <span class="gallery-icon">🧑‍🍳</span>
-          <span>Coming Soon</span>
-        </div>
-        <div class="gallery-placeholder reveal reveal-delay-2">
-          <span class="gallery-icon">🥗</span>
-          <span>Coming Soon</span>
-        </div>
-        <div class="gallery-placeholder reveal reveal-delay-3">
-          <span class="gallery-icon">🎉</span>
-          <span>Coming Soon</span>
-        </div>
-        <div class="gallery-placeholder reveal reveal-delay-4">
-          <span class="gallery-icon">🌟</span>
-          <span>Coming Soon</span>
-        </div>
+      <div class="gallery-grid gallery-shield" id="gallery-grid">
+        <button type="button" class="gallery-item reveal reveal-delay-2" data-src="images/gallery/workshop-01.jpg?wm=2" aria-label="View photo 1 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-01.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 1"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item reveal reveal-delay-3" data-src="images/gallery/workshop-17.jpg?wm=2" aria-label="View photo 2 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-17.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 2"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item reveal reveal-delay-4" data-src="images/gallery/workshop-03.jpg?wm=2" aria-label="View photo 3 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-03.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 3"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item reveal reveal-delay-2" data-src="images/gallery/workshop-06.jpg?wm=2" aria-label="View photo 4 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-06.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 4"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item reveal reveal-delay-3" data-src="images/gallery/workshop-09.jpg?wm=2" aria-label="View photo 5 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-09.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 5"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item reveal reveal-delay-4" data-src="images/gallery/workshop-12.jpg?wm=2" aria-label="View photo 6 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-12.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 6"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item reveal reveal-delay-2" data-src="images/gallery/workshop-13.jpg?wm=2" aria-label="View photo 7 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-13.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 7"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item reveal reveal-delay-3" data-src="images/gallery/workshop-15.jpg?wm=2" aria-label="View photo 8 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-15.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 8"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item reveal reveal-delay-4" data-src="images/gallery/workshop-19.jpg?wm=2" aria-label="View photo 9 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-19.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 9"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-02.jpg?wm=2" aria-label="View photo 10 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-02.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 10"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-04.jpg?wm=2" aria-label="View photo 11 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-04.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 11"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-05.jpg?wm=2" aria-label="View photo 12 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-05.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 12"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-07.jpg?wm=2" aria-label="View photo 13 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-07.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 13"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-08.jpg?wm=2" aria-label="View photo 14 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-08.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 14"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-10.jpg?wm=2" aria-label="View photo 15 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-10.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 15"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-11.jpg?wm=2" aria-label="View photo 16 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-11.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 16"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-14.jpg?wm=2" aria-label="View photo 17 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-14.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 17"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-16.jpg?wm=2" aria-label="View photo 18 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-16.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 18"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-18.jpg?wm=2" aria-label="View photo 19 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-18.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 19"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-20.jpg?wm=2" aria-label="View photo 20 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-20.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 20"></canvas>
+        </button>
+
+        <button type="button" class="gallery-item is-hidden" data-src="images/gallery/workshop-21.jpg?wm=2" aria-label="View photo 21 of 21">
+          <canvas class="gallery-canvas" data-src="images/gallery/workshop-21.jpg?wm=2" role="img" aria-label="Tiny Chef Club workshop photo 21"></canvas>
+        </button>
       </div>
 
-      <div class="gallery-message reveal">
-        <p>
-          Real moments from our workshops will be shared here as Tiny Chef Club begins creating memorable cooking experiences with children across schools, events, and celebrations.
-        </p>
+      <div class="gallery-actions">
+        <button type="button" class="btn-secondary" id="gallery-toggle-btn" aria-expanded="false">
+          View All 21 Photos
+        </button>
       </div>
     </div>
   </section>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Workshop photo viewer" hidden>
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close photo viewer">&times;</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous photo">&#8249;</button>
+    <div class="lightbox-content">
+      <canvas id="lightbox-canvas" role="img" aria-label="Selected workshop photo"></canvas>
+    </div>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next photo">&#8250;</button>
+  </div>
 
   <!-- ===== FAQ ===== -->
   <section class="faq section" id="faq">
@@ -587,6 +755,350 @@
 
   <!-- ===== JAVASCRIPT ===== -->
   <script>
+    // ===== SEASONAL THEME DECORATIONS & NEW YEAR FIREWORKS =====
+    (function initSeasonalTheme() {
+      const theme = window.__TINY_CHEF_THEME__ || 'normal';
+      const badgeEmoji = document.getElementById('hero-badge-emoji');
+      const badgeText = document.getElementById('hero-badge-text');
+      const effectsLayer = document.getElementById('seasonal-effects');
+      const fireworksCanvas = document.getElementById('fireworks-canvas');
+
+      if (theme === 'christmas') {
+        if (badgeEmoji) badgeEmoji.textContent = '🎄';
+        if (badgeText) badgeText.textContent = 'Merry Christmas! • Cooking • Creativity • Confidence';
+      } else if (theme === 'newyear') {
+        if (badgeEmoji) badgeEmoji.textContent = '🎆';
+        if (badgeText) badgeText.textContent = 'Happy New Year! • Cooking • Creativity • Confidence';
+      }
+
+      if (theme === 'normal') return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      if (theme === 'christmas' && effectsLayer) {
+        const glyphs = ['❄', '❅', '✦', '🔔'];
+        const colors = ['#7DD3FC', '#93C5FD', '#CBD5E1', '#C41E3A', '#1B6B3A'];
+        const count = 26;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'seasonal-particle';
+          el.textContent = glyphs[i % glyphs.length];
+          el.style.left = (Math.random() * 100).toFixed(2) + 'vw';
+          el.style.fontSize = (12 + Math.random() * 12).toFixed(1) + 'px';
+          el.style.color = colors[i % colors.length];
+          el.style.setProperty('--fall-duration', (9 + Math.random() * 9).toFixed(2) + 's');
+          el.style.setProperty('--fall-delay', (-Math.random() * 15).toFixed(2) + 's');
+          el.style.setProperty('--sway-x', ((Math.random() - 0.5) * 90).toFixed(1) + 'px');
+          el.style.setProperty('--particle-opacity', (0.35 + Math.random() * 0.45).toFixed(2));
+          frag.appendChild(el);
+        }
+        effectsLayer.appendChild(frag);
+      }
+
+      if (theme === 'newyear' && fireworksCanvas) {
+        const ctx = fireworksCanvas.getContext('2d');
+        const palette = ['#4338CA', '#D97706', '#F59E0B', '#BE185D', '#0F766E', '#7C3AED', '#E11D48'];
+        let w = 0, h = 0;
+        const rockets = [];
+        const sparks = [];
+
+        function resizeCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          fireworksCanvas.width = w * dpr;
+          fireworksCanvas.height = h * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        function spawnRocket() {
+          rockets.push({
+            x: w * (0.12 + Math.random() * 0.76),
+            y: h + 10,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: -(7.5 + Math.random() * 4.5),
+            targetY: h * (0.14 + Math.random() * 0.34),
+            color: palette[Math.floor(Math.random() * palette.length)]
+          });
+        }
+
+        function explode(x, y, baseColor) {
+          const count = 34 + Math.floor(Math.random() * 18);
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+            const speed = 1.6 + Math.random() * 4.2;
+            sparks.push({
+              x, y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              alpha: 1,
+              decay: 0.014 + Math.random() * 0.012,
+              size: 1.8 + Math.random() * 2.2,
+              color: Math.random() > 0.25 ? baseColor : '#F59E0B'
+            });
+          }
+        }
+
+        let lastSpawn = 0;
+        function tick(ts) {
+          if (document.hidden) {
+            requestAnimationFrame(tick);
+            return;
+          }
+          ctx.clearRect(0, 0, w, h);
+
+          if (ts - lastSpawn > 900 + Math.random() * 700) {
+            spawnRocket();
+            lastSpawn = ts;
+          }
+
+          for (let i = rockets.length - 1; i >= 0; i--) {
+            const r = rockets[i];
+            r.x += r.vx;
+            r.y += r.vy;
+            r.vy += 0.08;
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = r.color;
+            ctx.fill();
+            if (r.y <= r.targetY || r.vy >= -0.8) {
+              explode(r.x, r.y, r.color);
+              rockets.splice(i, 1);
+            }
+          }
+
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vy += 0.055;
+            s.vx *= 0.985;
+            s.alpha -= s.decay;
+            if (s.alpha <= 0) {
+              sparks.splice(i, 1);
+              continue;
+            }
+            ctx.globalAlpha = s.alpha;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(tick);
+        }
+
+        spawnRocket();
+        requestAnimationFrame(tick);
+      }
+    })();
+
+    // ===== WORKSHOP GALLERY (CANVAS-PROTECTED) & SCREENSHOT DETERRENTS =====
+    (function initProtectedGallery() {
+      const grid = document.getElementById('gallery-grid');
+      const toggleBtn = document.getElementById('gallery-toggle-btn');
+      const items = Array.from(document.querySelectorAll('#gallery-grid .gallery-item'));
+      const lightbox = document.getElementById('lightbox');
+      const lightboxCanvas = document.getElementById('lightbox-canvas');
+      const closeBtn = document.getElementById('lightbox-close');
+      const prevBtn = document.getElementById('lightbox-prev');
+      const nextBtn = document.getElementById('lightbox-next');
+      const privacyVeil = document.getElementById('gallery-privacy-veil');
+
+      if (!items.length || !lightbox || !lightboxCanvas) return;
+
+      const bitmapCache = new Map();
+
+      async function loadImageSource(src) {
+        if (bitmapCache.has(src)) return bitmapCache.get(src);
+        const promise = (async () => {
+          try {
+            const res = await fetch(src, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const blob = await res.blob();
+            if (window.createImageBitmap) {
+              return await createImageBitmap(blob);
+            }
+            const url = URL.createObjectURL(blob);
+            return await new Promise((resolve, reject) => {
+              const img = new Image();
+              img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+              img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+              img.src = url;
+            });
+          } catch (_) {
+            return await new Promise((resolve, reject) => {
+              const img = new Image();
+              img.onload = () => resolve(img);
+              img.onerror = reject;
+              img.src = src;
+            });
+          }
+        })();
+        bitmapCache.set(src, promise);
+        return promise;
+      }
+
+      async function drawIntoCanvas(canvas, src, maxSide) {
+        try {
+          const media = await loadImageSource(src);
+          const sw = media.width;
+          const sh = media.height;
+          let dw = sw;
+          let dh = sh;
+          if (maxSide && Math.max(sw, sh) > maxSide) {
+            const scale = maxSide / Math.max(sw, sh);
+            dw = Math.round(sw * scale);
+            dh = Math.round(sh * scale);
+          }
+          canvas.width = dw;
+          canvas.height = dh;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(media, 0, 0, dw, dh);
+        } catch (err) {
+          console.error('Failed to render protected photo:', err);
+        }
+      }
+
+      function renderVisibleGalleryItems() {
+        items.forEach((item) => {
+          if (item.classList.contains('is-hidden') && !grid.classList.contains('is-expanded')) return;
+          const canvas = item.querySelector('canvas.gallery-canvas');
+          const src = canvas && canvas.getAttribute('data-src');
+          if (src && !canvas.dataset.rendered) {
+            canvas.dataset.rendered = '1';
+            drawIntoCanvas(canvas, src, 720);
+          }
+        });
+      }
+
+      renderVisibleGalleryItems();
+
+      if (toggleBtn && grid) {
+        toggleBtn.addEventListener('click', () => {
+          const expanded = grid.classList.toggle('is-expanded');
+          toggleBtn.setAttribute('aria-expanded', String(expanded));
+          toggleBtn.textContent = expanded ? 'Show Fewer Photos' : 'View All ' + items.length + ' Photos';
+          if (expanded) {
+            renderVisibleGalleryItems();
+          }
+        });
+      }
+
+      let currentIndex = 0;
+
+      async function showPhoto(index) {
+        currentIndex = (index + items.length) % items.length;
+        const item = items[currentIndex];
+        const src = item.getAttribute('data-src');
+        const canvasEl = item.querySelector('canvas.gallery-canvas');
+        const alt = (canvasEl && canvasEl.getAttribute('aria-label')) || '';
+        lightboxCanvas.setAttribute('aria-label', alt);
+        await drawIntoCanvas(lightboxCanvas, src, 1400);
+      }
+
+      function openLightbox(index) {
+        showPhoto(index);
+        lightbox.hidden = false;
+        requestAnimationFrame(() => lightbox.classList.add('active'));
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = '';
+        setTimeout(() => {
+          if (!lightbox.classList.contains('active')) {
+            lightbox.hidden = true;
+          }
+        }, 250);
+      }
+
+      items.forEach((item, index) => {
+        item.addEventListener('click', () => openLightbox(index));
+      });
+
+      closeBtn.addEventListener('click', closeLightbox);
+      prevBtn.addEventListener('click', () => showPhoto(currentIndex - 1));
+      nextBtn.addEventListener('click', () => showPhoto(currentIndex + 1));
+
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      // Block context menu, drag, selection & copy across gallery and lightbox
+      [grid, lightbox].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
+        el.addEventListener('dragstart', (e) => e.preventDefault());
+        el.addEventListener('selectstart', (e) => e.preventDefault());
+        el.addEventListener('copy', (e) => e.preventDefault());
+      });
+
+      let veilTimer = null;
+      function activatePrivacyShield(durationMs) {
+        grid.classList.add('is-blurred');
+        lightbox.classList.add('is-blurred');
+        if (privacyVeil && lightbox.classList.contains('active')) {
+          privacyVeil.classList.add('active');
+        }
+        if (durationMs) {
+          clearTimeout(veilTimer);
+          veilTimer = setTimeout(clearPrivacyShield, durationMs);
+        }
+      }
+
+      function clearPrivacyShield() {
+        grid.classList.remove('is-blurred');
+        lightbox.classList.remove('is-blurred');
+        if (privacyVeil) privacyVeil.classList.remove('active');
+      }
+
+      window.addEventListener('blur', () => activatePrivacyShield(0));
+      window.addEventListener('focus', () => clearPrivacyShield());
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) activatePrivacyShield(0);
+        else clearPrivacyShield();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const key = (e.key || '').toLowerCase();
+        const mod = e.ctrlKey || e.metaKey;
+
+        // Lightbox navigation
+        if (lightbox.classList.contains('active')) {
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft') showPhoto(currentIndex - 1);
+          if (e.key === 'ArrowRight') showPhoto(currentIndex + 1);
+        }
+
+        // Deter save, print, source-view, DevTools, and OS screenshot shortcuts
+        if (
+          e.key === 'PrintScreen' ||
+          e.key === 'F12' ||
+          (mod && ['s', 'p', 'u'].includes(key)) ||
+          (mod && e.shiftKey && ['i', 'j', 'c', 's', '3', '4', '5'].includes(key))
+        ) {
+          e.preventDefault();
+          activatePrivacyShield(2000);
+          if (e.key === 'PrintScreen' && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('').catch(() => {});
+          }
+        }
+      });
+
+      document.addEventListener('keyup', (e) => {
+        if (e.key === 'PrintScreen') {
+          activatePrivacyShield(2000);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('').catch(() => {});
+          }
+        }
+      });
+    })();
+
     // ===== HEADER SCROLL EFFECT =====
     const header = document.getElementById('header');
     let lastScroll = 0;
